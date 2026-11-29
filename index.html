@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TheWatcher – Network Monitoring and Threat Detection</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#f2f5fa;--panel:#fff;--ink:#0f1a2e;--mute:#5d6f8c;--line:#dfe6f1;--brand:#0d9488;--onbrand:#fff;--brandsoft:#d6f3ee;--warn:#b45309;--warnsoft:#fdecd2;--bad:#c62828;--badsoft:#fde4e2;--ok:#15803d;--oksoft:#d9f2e2;--side:#0b1322;--sideink:#9fb0cc;--glow:rgba(13,148,136,.14);--shadow:0 1px 2px rgba(15,26,46,.05),0 10px 28px rgba(15,26,46,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080e1a;--panel:#0f1829;--ink:#e8eefc;--mute:#8a9bbd;--line:#1c2a44;--brand:#3ee0c5;--onbrand:#04201c;--brandsoft:#0f3a39;--warn:#ffb454;--warnsoft:#3a2a10;--bad:#ff7070;--badsoft:#3d1a1d;--ok:#4ade80;--oksoft:#12301f;--side:#060b14;--sideink:#8a9bbd;--glow:rgba(62,224,197,.10);--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#080e1a;--panel:#0f1829;--ink:#e8eefc;--mute:#8a9bbd;--line:#1c2a44;--brand:#3ee0c5;--onbrand:#04201c;--brandsoft:#0f3a39;--warn:#ffb454;--warnsoft:#3a2a10;--bad:#ff7070;--badsoft:#3d1a1d;--ok:#4ade80;--oksoft:#12301f;--side:#060b14;--sideink:#8a9bbd;--glow:rgba(62,224,197,.10);--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(900px 420px at 92% -8%,var(--glow),transparent 62%),var(--bg);background-attachment:fixed;font:400 15px/1.55 "Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--side);color:var(--sideink);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;border-right:1px solid rgba(255,255,255,.04)}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.01em;color:#fff;padding:0 10px 22px;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 210deg,#3ee0c5,#4f7cff,#3ee0c5);position:relative;flex:none}
+.logo i::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--side)}
+.logo i::before{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#3ee0c5;left:12px;top:12px;z-index:1}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{all:unset;box-sizing:border-box;width:100%;padding:11px 12px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:11px;font-weight:600;position:relative;transition:background .15s,color .15s}
+nav button svg{flex:none;opacity:.9}
+nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+nav button[aria-current="page"]{background:rgba(62,224,197,.13);color:#3ee0c5;box-shadow:inset 3px 0 0 #3ee0c5}
+nav button:focus-visible,.btn:focus-visible,.chip:focus-visible,input:focus-visible,tr[tabindex]:focus-visible,.node:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.nb{margin-left:auto;background:var(--bad);color:#fff;border-radius:10px;font-size:11.5px;padding:0 7px;font-weight:800;line-height:18px}
+.sidefoot{margin-top:auto;font-size:12.5px;padding:12px;color:#7d8fb0;border-top:1px solid rgba(255,255,255,.06)}
+main{padding:28px 32px 48px;min-width:0}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:28px;margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.sub{color:var(--mute);margin:3px 0 0}
+.tools{display:flex;gap:10px;align-items:center}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 16px;border:1px solid var(--line);background:var(--panel);border-radius:10px;font-weight:600;font-size:14px;transition:border-color .15s,transform .05s}
+.btn:hover{border-color:var(--brand)}.btn[disabled]{opacity:.45;cursor:not-allowed}.btn:active{transform:translateY(1px)}
+.btn.pri{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 70%,#4f7cff));border-color:transparent;color:var(--onbrand);box-shadow:0 6px 18px -6px var(--brand)}
+.live{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent);animation:p 2s infinite}
+.live.off i{background:var(--warn);box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 25%,transparent);animation:none}
+@keyframes p{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.live i,.pulse{animation:none}}
+.view{display:none}.view.on{display:block}
+.banner{display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:12px;margin-bottom:16px;border:1px solid var(--line);background:var(--panel)}
+.banner::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.banner.bad{background:var(--badsoft);color:var(--bad);border-color:transparent}
+.banner.ok{background:var(--oksoft);color:var(--ok);border-color:transparent}.banner.demo{background:var(--warnsoft);color:var(--warn);border-color:transparent}
+.banner b{font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.stat{position:relative;overflow:hidden;padding-left:24px}
+.stat::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--brand)}
+.stat.bad::before{background:var(--bad)}.stat.ok::before{background:var(--ok)}
+.stat b{display:block;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.stat span{color:var(--mute);font-size:13px;font-weight:600}
+.stat.bad b{color:var(--bad)}.stat.ok b{color:var(--ok)}
+.ring{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p,0)*1%),var(--line) 0);-webkit-mask:radial-gradient(farthest-side,transparent 68%,#000 70%);mask:radial-gradient(farthest-side,transparent 68%,#000 70%)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;font-weight:800;letter-spacing:-.005em}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th{text-align:left;font-weight:700;color:var(--mute);padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+td{padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tr[tabindex]{cursor:pointer}tr[tabindex]:hover td{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-ok,.t-low{background:var(--oksoft);color:var(--ok)}.t-med,.t-warn{background:var(--warnsoft);color:var(--warn)}.t-high,.t-crit,.t-bad{background:var(--badsoft);color:var(--bad)}.t-off{background:var(--line);color:var(--mute)}
+.alert{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border:0}
+.alert .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 0%,transparent)}
+.alert small{color:var(--mute);display:block}
+.topo{width:100%;height:auto;display:block}
+.node{cursor:pointer}.node:hover circle{filter:brightness(1.25)}
+.node text{fill:var(--ink);font-size:11px;font-weight:600;text-anchor:middle}
+.pulse{animation:p 1.4s infinite}
+.detail{margin-top:12px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:12px;font-size:14px;min-height:62px;box-shadow:var(--shadow)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:13.5px;font-weight:600}
+.chip:hover{border-color:var(--brand)}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+input[type=search]{padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;min-width:240px}
+.chart{width:100%;height:200px;display:block}.chart text{fill:var(--mute);font-size:11px}
+.ch{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:8px}.ch h2{margin:0}
+.nums{display:flex;gap:24px}.nums div{text-align:right}.nums b{display:block;font-size:21px;line-height:1.15;font-weight:800;letter-spacing:-.01em}.nums span{font-size:12px;color:var(--mute);font-weight:600}
+.stack{display:grid;gap:16px;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row small{color:var(--mute);display:block}
+.sw{all:unset;width:44px;height:25px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.sw[aria-checked="true"]{background:var(--brand)}.sw[aria-checked="true"]::after{left:22px}
+.sw:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input[type=range]{accent-color:var(--brand);width:160px}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:6px 14px;margin:10px 0}.kv span{color:var(--mute)}.kv b{font-weight:600;word-break:break-word}
+td small{display:block;color:var(--mute);font-size:12.5px}
+#toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:30}
+#toast.on{opacity:1}
+.note{font-size:12.5px;color:var(--mute);margin-top:20px}
+@media (max-width:900px){
+body{grid-template-columns:1fr}
+aside{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:20;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:0;border-right:0;border-top:1px solid var(--line)}
+.logo,.sidefoot{display:none}
+nav{flex-direction:row;width:100%}
+nav button{flex:1;flex-direction:column;gap:3px;font-size:11px;padding:7px 2px;justify-content:center;text-align:center;border-radius:10px;box-shadow:none!important}
+.nb{position:absolute;top:2px;right:14%;margin:0}
+main{padding:18px 14px 104px}
+.stats{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}
+.kv{grid-template-columns:1fr;gap:0}.kv span{margin-top:6px}
+h1{font-size:24px}#toast{bottom:84px}
+}
+</style>
+</head>
+<body>
+<aside>
+<div class="logo"><i></i>TheWatcher</div>
+<nav id="nav">
+<button data-v="overview" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</button>
+<button data-v="devices"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Devices</button>
+<button data-v="health"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Health</button>
+<button data-v="threats"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Threats <span class="nb" id="nbadge">3</span></button>
+<button data-v="settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
+</nav>
+<div class="sidefoot"><span id="subnetTxt">Lab network 192.168.10.0/24</span><br>Signed in as admin<br>Version 3.0</div>
+</aside>
+<main>
+<header class="top">
+<div><h1 id="title">Overview</h1><p class="sub" id="subtitle">Everything on the network right now.</p></div>
+<div class="tools"><span class="live"><i></i><span id="liveTxt">Sample data</span></span><button class="btn" id="themeBtn">Theme</button><button class="btn pri" id="scanBtn">Scan network</button></div>
+</header>
+
+<section class="view on" id="v-overview">
+<div class="banner" id="banner"></div>
+<div class="stats">
+<div class="stat"><b id="sDev">24</b><span>Devices online</span></div>
+<div class="stat bad"><b id="sThr">3</b><span>Active threats</span></div>
+<div class="stat"><b id="sLat">18 ms</b><span>Average latency</span></div>
+<div class="stat ok"><b id="sScore">87 / 100</b><span>Network health score</span><i class="ring" id="ring" style="--p:87"></i></div>
+</div>
+<div class="grid2">
+<div class="panel"><h2>Network map</h2>
+<svg class="topo" viewBox="0 0 560 330" role="img" aria-label="Network topology map" id="topo"></svg>
+<div class="detail" id="nodeDetail">Select a device on the map to see its details.</div></div>
+<div class="panel"><h2>Latest alerts</h2><div id="alerts"></div></div>
+</div>
+<div class="panel"><div class="ch"><h2>Bandwidth of this computer's connection</h2><div class="nums" id="nBw"></div></div><svg class="chart" id="cBw" data-h="190"></svg></div>
+</section>
+
+<section class="view" id="v-devices">
+<div class="chips"><input type="search" id="q" placeholder="Search name, IP or MAC" aria-label="Search devices">
+<button class="chip" data-f="all" aria-pressed="true">All</button><button class="chip" data-f="online" aria-pressed="false">Online</button><button class="chip" data-f="unknown" aria-pressed="false">Unknown</button><button class="chip" data-f="high" aria-pressed="false">High risk</button></div>
+<div class="detail" id="scanInfo" hidden style="margin:0 0 12px"></div>
+<div class="panel scroll"><table><thead><tr><th>Device</th><th>IP address</th><th>MAC address</th><th>Vendor</th><th>Type</th><th>Status</th><th>Risk</th><th>Joined network</th><th>Last seen</th></tr></thead><tbody id="devBody"></tbody></table></div>
+<div class="detail" id="devDetail">Select a device row to see open ports and risk reasons.</div>
+</section>
+
+<section class="view" id="v-health">
+<div class="stack">
+<div class="panel"><div class="ch"><h2>Latency</h2><div class="nums" id="nLat"></div></div><svg class="chart" id="cLat"></svg></div>
+<div class="panel"><div class="ch"><h2>Packet loss</h2><div class="nums" id="nLoss"></div></div><svg class="chart" id="cLoss"></svg></div>
+<div class="panel"><div class="ch"><h2>Jitter</h2><div class="nums" id="nJit"></div></div><svg class="chart" id="cJit"></svg></div>
+</div>
+<div class="panel scroll" style="margin-bottom:16px"><h2>Interfaces on this computer</h2><table><thead><tr><th>Interface</th><th>Status</th><th>IP address</th><th>Speed</th><th>Download</th><th>Upload</th><th>Utilization</th><th>Errors / drops</th></tr></thead><tbody id="ifBody"></tbody></table></div>
+<div class="panel scroll"><h2>Links to devices</h2><table><thead><tr><th>Device</th><th>Type</th><th>IP address</th><th>Latency</th><th>Packet loss</th><th>Jitter</th><th>Quality</th><th>Checked</th></tr></thead><tbody id="lkBody"></tbody></table><p class="sub" style="margin:10px 0 0;font-size:13px">Measured with ping. Some devices block ping and show "No reply" even when they are online.</p></div>
+</section>
+
+<section class="view" id="v-threats">
+<div class="chips" id="sevChips"><button class="chip" data-s="all" aria-pressed="true">All</button><button class="chip" data-s="crit" aria-pressed="false">Critical</button><button class="chip" data-s="high" aria-pressed="false">High</button><button class="chip" data-s="med" aria-pressed="false">Medium</button></div>
+<div class="panel scroll"><table><thead><tr><th>Time</th><th>Attack type</th><th>Source</th><th>Origin</th><th>Target</th><th>Severity</th><th>Status</th></tr></thead><tbody id="thBody"></tbody></table></div>
+<div class="detail" id="thDetail">Select a threat to see what was detected and the suggested response.</div>
+</section>
+
+<section class="view" id="v-settings">
+<div class="grid2">
+<div class="panel"><h2>Alert settings</h2>
+<div class="row"><div>Latency threshold<small>Alert when average latency passes this value</small></div><span><input type="range" min="10" max="200" value="80" id="rLat" aria-label="Latency threshold"> <b id="rLatV">80 ms</b></span></div>
+<div class="row"><div>Packet loss threshold<small>Alert when loss passes this value</small></div><span><input type="range" min="1" max="20" value="5" id="rLoss" aria-label="Packet loss threshold"> <b id="rLossV">5 %</b></span></div>
+<div class="row"><div>Alert on unknown devices<small>Notify when a new MAC address joins</small></div><button class="sw" role="switch" aria-checked="true" aria-label="Alert on unknown devices"></button></div>
+<div class="row"><div>Telegram alerts</div><button class="sw" role="switch" aria-checked="true" aria-label="Telegram alerts"></button></div>
+<div class="row"><div>Email alerts</div><button class="sw" role="switch" aria-checked="false" aria-label="Email alerts"></button></div>
+<div class="row"><div>Auto-quarantine critical threats<small>Move the device to an isolated VLAN</small></div><button class="sw" role="switch" aria-checked="false" aria-label="Auto-quarantine"></button></div></div>
+<div class="panel"><h2>Reports</h2>
+<div class="row"><div>Daily summary<small>Health score, new devices, threats</small></div><button class="btn" data-toast="Daily report exported as PDF">Export PDF</button></div>
+<div class="row"><div>Weekly security report<small>Attack trends and risky devices</small></div><button class="btn" data-toast="Weekly report exported as PDF">Export PDF</button></div>
+<div class="row"><div>Device inventory<small>All devices with risk scores</small></div><button class="btn" data-toast="Inventory exported as CSV">Export CSV</button></div>
+<div class="row"><div>Approve all devices<small>Trust every device currently in the list</small></div><button class="btn" id="apAll">Approve all</button></div>
+<div class="row"><div>Clear devices and threats<small>Start fresh. The next scan trusts everything it finds</small></div><button class="btn" id="clrAll">Clear</button></div></div>
+</div>
+<div class="panel" style="margin-top:16px"><h2>Integrations</h2><p class="sub" style="margin:0 0 6px;font-size:13px">Keys are read from the .env file next to start.bat. They are never shown here.</p><div id="intList"></div><small id="intHint" style="color:var(--warn)"></small></div>
+</section>
+<p class="note">Prototype interface with sample data. Backend collectors and the detection engine are not connected yet.</p>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let dev=[
+["Core router","192.168.10.1","00:1A:2B:3C:4D:01","MikroTik","Router","online","low","Now",["22 SSH","80 HTTP"],"Firmware up to date."],
+["Switch A","192.168.10.2","00:1A:2B:3C:4D:02","Cisco","Switch","online","low","Now",["22 SSH"],"No issues found."],
+["File server","192.168.10.10","00:50:56:AA:10:10","Dell","Server","online","med","Now",["22 SSH","445 SMB","3306 MySQL"],"MySQL is reachable from every VLAN."],
+["Office PC 01","192.168.10.21","3C:52:82:11:AB:21","HP","Laptop","online","low","Now",["135 RPC"],"No issues found."],
+["Reception printer","192.168.10.35","00:17:C8:5E:35:01","Kyocera","Printer","online","med","Now",["80 HTTP","9100 RAW"],"Default admin password in use."],
+["IP camera","192.168.10.48","A4:14:37:7C:48:09","Hikvision","IoT camera","online","high","Now",["23 Telnet","80 HTTP","554 RTSP"],"Telnet open and firmware has 2 known CVEs."],
+["Unknown device","192.168.10.77","DC:A6:32:9F:77:E3","Unknown","Unknown","online","high","2 min ago",["22 SSH","8080 HTTP"],"Joined at 08:47 today and is scanning other hosts."],
+["Phone (Sara)","192.168.10.52","F0:18:98:44:52:AA","Apple","Phone","online","low","Now",[],"No issues found."],
+["Smart TV","192.168.10.61","50:DE:06:21:61:B7","Samsung","IoT","offline","low","3 h ago",["8001 WebSocket"],"No issues found."]];
+let jn=["12 Jan 2026, 08:00","12 Jan 2026, 08:05","03 Feb 2026, 11:20","15 Mar 2026, 09:12","15 Mar 2026, 09:40","02 Jun 2026, 14:30","20 Oct 2026, 08:47","20 Oct 2026, 08:15","18 Sep 2026, 19:05"];
+let ls=["20 Oct 2026, 10:44","20 Oct 2026, 10:44","20 Oct 2026, 10:44","20 Oct 2026, 10:44","20 Oct 2026, 10:44","20 Oct 2026, 10:44","20 Oct 2026, 10:42","20 Oct 2026, 10:44","20 Oct 2026, 07:20"];
+let via=["Gateway (WAN uplink)","Core router, ether2","Switch A, Gi0/3, VLAN 10","Switch A, Gi0/5, VLAN 10","Switch A, Gi0/8, VLAN 10","Switch B, Gi0/4, VLAN 20","Switch A, Gi0/12, VLAN 10","Wi-Fi access point, SSID Staff","Wi-Fi access point, SSID Guest"];
+const rcol={low:"ok",med:"warn",high:"bad"},rname={low:"Low",med:"Medium",high:"High"};
+let thr=[
+["10:42","Port scan","192.168.10.77","192.168.10.0/24","crit","Active","Scanned 1,000 ports on 14 hosts in 20 seconds.","Block the source and review the device."],
+["10:39","ARP spoofing","192.168.10.77","192.168.10.1","crit","Active","MAC of the gateway claimed by a second device.","Quarantine the source and clear ARP tables."],
+["10:15","SSH brute force","203.0.113.54","192.168.10.10","high","Active","46 failed logins in 3 minutes.","Block the IP and enforce key-based login."],
+["09:58","Rogue DHCP server","192.168.10.90","Broadcast","high","Resolved","Offers from an unauthorized DHCP server.","Enable DHCP snooping on the switch."],
+["09:31","SYN flood","198.51.100.8","192.168.10.10","med","Resolved","2,300 SYN packets per second for 40 seconds.","Enable SYN cookies and rate limiting."],
+["08:47","Unknown device joined","DC:A6:32:9F:77:E3","Switch A, port 12","med","Resolved","New MAC address not in the inventory.","Approve or block the device."]];
+let thx=[
+{mac:"DC:A6:32:9F:77:E3",host:"Unknown device",origin:"Internal",where:"Switch A, port Gi0/12, VLAN 10",proto:"TCP SYN, ports 1 to 1000",first:"20 Oct 2026, 10:41:12",last:"20 Oct 2026, 10:42:05",vol:"14,000 packets to 14 hosts"},
+{mac:"DC:A6:32:9F:77:E3",host:"Unknown device",origin:"Internal",where:"Switch A, port Gi0/12, VLAN 10",proto:"ARP replies",first:"20 Oct 2026, 10:39:20",last:"20 Oct 2026, 10:42:01",vol:"212 forged ARP replies"},
+{mac:"Not visible (last hop: Core router WAN, 00:1A:2B:3C:4D:01)",host:"Unknown (no reverse DNS)",origin:"External",where:"Internet, entered through Core router ether1 (WAN). Sample location: Germany",proto:"TCP port 22 (SSH)",first:"20 Oct 2026, 10:12:40",last:"20 Oct 2026, 10:15:30",vol:"46 failed logins (users tried: root, admin, ubuntu)"},
+{mac:"08:00:27:5D:90:11",host:"Unregistered virtual machine",origin:"Internal",where:"Switch B, port Gi0/9, VLAN 10",proto:"UDP ports 67 and 68 (DHCP)",first:"20 Oct 2026, 09:55:10",last:"20 Oct 2026, 09:58:02",vol:"17 unauthorized DHCP offers"},
+{mac:"Not visible (last hop: Core router WAN, 00:1A:2B:3C:4D:01)",host:"Unknown (no reverse DNS)",origin:"External",where:"Internet, entered through Core router ether1 (WAN). Sample location: Netherlands",proto:"TCP SYN to port 445",first:"20 Oct 2026, 09:30:50",last:"20 Oct 2026, 09:31:30",vol:"92,000 SYN packets (2,300 per second)"},
+{mac:"DC:A6:32:9F:77:E3",host:"Unknown device",origin:"Internal",where:"Switch A, port Gi0/12, VLAN 10",proto:"DHCP request, then IP 192.168.10.77 assigned",first:"20 Oct 2026, 08:47:03",last:"20 Oct 2026, 08:47:09",vol:"1 new MAC address"}];
+const sc={crit:"Critical",high:"High",med:"Medium"};
+const tag=(c,t)=>`<span class="tag t-${c}">${t}</span>`;
+/* navigation */
+const titles={overview:["Overview","Everything on the network right now."],devices:["Devices","Everyone and everything connected to the network."],health:["Network health","Quality of the network over the last hour."],threats:["Threats","Attacks and suspicious activity detected."],settings:["Reports and settings","Alert thresholds, notifications and exports."]};
+function go(v){$$(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));$$("#nav button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.v===v)||0);$$("#nav button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("#title").textContent=titles[v][0];$("#subtitle").textContent=titles[v][1];scrollTo(0,0)}
+$$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+$$("[data-toast]").forEach(b=>b.onclick=()=>toast(b.dataset.toast));
+$$(".sw").forEach(b=>b.onclick=()=>b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true"));
+$("#rLat").oninput=e=>$("#rLatV").textContent=e.target.value+" ms";
+$("#rLoss").oninput=e=>$("#rLossV").textContent=e.target.value+" %";
+$("#themeBtn").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme==="dark";r.dataset.theme=d?"light":"dark"};
+$("#scanBtn").onclick=async()=>{if(!live)return toast("Backend offline. Start it with start.bat");const b=$("#scanBtn");b.textContent="Scanning…";
+ try{const r=await send("/api/scan","POST");toast("Scanning "+r.subnet+"…");for(let i=0;i<60;i++){await new Promise(x=>setTimeout(x,1500));const s=await get("/api/scan/status");if(!s.running)break}}catch(e){toast("Scan failed")}
+ b.textContent="Scan network";await load();if(SC)toast(SC.error?"Scan failed: "+SC.error:"Scan finished: "+SC.found+" devices found")};
+/* ===== data layer: live API with sample-data fallback ===== */
+let ids=[],tid=[],appr=dev.map(d=>d[3]==="Unknown"?0:1);
+const SAMPLE={dev,jn,ls,via,thr,thx,appr};
+const API=location.protocol==="file:"?"http://localhost:8000":"";
+let live=false,SC=null,INT=null,IFS=[],LKS=[],BWs={rx:[],tx:[],ts:[]},M={lat:[],loss:[],jit:[]};
+function seed(n,base,amp,s){const a=[];let x=s;for(let i=0;i<n;i++){x=(x*9301+49297)%233280;a.push(Math.max(0,base+(x/233280-.5)*amp+Math.sin(i/5)*amp*.2))}return a}
+const SM={lat:seed(40,18,10,7),loss:seed(40,.6,1.2,11),jit:seed(40,3,3,21),bw:seed(60,46,30,3),bw2:seed(60,8,10,9)};
+const get=u=>fetch(API+u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const send=(u,m,b)=>fetch(API+u,{method:m,headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>{if(!s)return "-";const d=new Date(s);return isNaN(d)?s:d.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})};
+const ago=s=>{const m=(Date.now()-new Date(s))/6e4;return isNaN(m)?"-":m<2?"Now":m<60?Math.round(m)+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+const hm=s=>{const d=new Date(s);return isNaN(d)?"-":d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})};
+const DANGER={21:"FTP",23:"Telnet",445:"SMB",3306:"MySQL",3389:"RDP",5900:"VNC"};
+function note(d){const r=[];if(!d.approved)r.push("Not in the approved inventory.");const p=d.open_ports.filter(x=>DANGER[x]).map(x=>DANGER[x]+" ("+x+") open");if(p.length)r.push(p.join(", ")+".");return r.join(" ")||"No issues found."}
+const act=(u,msg)=>send(u,"POST").then(()=>{toast(msg);load()}).catch(()=>toast("Could not reach the backend"));
+
+function apply(D,T,O,Me){
+ ids=D.map(d=>d.id);appr=D.map(d=>d.approved?1:0);
+ dev=D.map(d=>[esc(d.name||d.ip),esc(d.ip||"-"),esc(d.mac),esc(d.vendor||"Unknown"),esc(d.type||"Unknown"),d.status,d.risk,ago(d.last_seen),d.open_ports,esc(note(d))]);
+ jn=D.map(d=>fmt(d.first_seen));ls=D.map(d=>fmt(d.last_seen));
+ via=D.map(d=>d.switch?esc(d.switch+(d.port?", "+d.port:"")+(d.vlan?", VLAN "+d.vlan:"")):"Not mapped yet (needs the SNMP poller)");
+ const nameOf=(m,o)=>{const d=D.find(x=>x.mac===m);return d?esc(d.name):(o==="External"?"Unknown external host":"Unknown device")};
+ tid=T.map(t=>t.id);
+ thr=T.map(t=>[hm(t.first_detected),esc(t.type),esc(t.source_ip||t.source_mac||"-"),esc(t.target||"-"),t.severity,t.status,esc(t.details),esc(t.response)]);
+ thx=T.map(t=>({mac:esc(t.source_mac||"Not visible"),host:nameOf(t.source_mac,t.origin),origin:t.origin||"Internal",where:esc(t.location||"Not mapped yet"),proto:esc(t.protocol||"-"),first:fmt(t.first_detected),last:fmt(t.last_detected),vol:esc(t.volume||"-")}));
+ setStats(O);
+ let rows=Me;const tg=rows.some(r=>r.target==="8.8.8.8")?"8.8.8.8":(rows.length?rows[rows.length-1].target:null);rows=rows.filter(r=>r.target===tg&&r.latency!=null);
+ M={fail:Me.length>3&&!rows.length,lat:rows.map(r=>r.latency),loss:rows.map(r=>r.loss),jit:rows.map(r=>r.jitter),ts:rows.map(r=>r.ts),t:tg};
+}
+function useSample(){({dev,jn,ls,via,thr,thx,appr}=SAMPLE);sampleStats()}
+function setStats(O){$("#sDev").textContent=O.devices_online;$("#sThr").textContent=O.active_threats;$("#sLat").textContent=O.avg_latency_ms==null?"n/a":O.avg_latency_ms+" ms";$("#sScore").textContent=O.health_score+" / 100";$("#nbadge").textContent=O.active_threats;$("#ring").style.setProperty("--p",O.health_score);const bn=$("#banner"),n=O.active_threats;bn.className="banner "+(n?"bad":"ok");bn.innerHTML=n?`<span><b>${n} active threat${n>1?"s":""}</b> need attention. Open the Threats page to review them.</span>`:"<span><b>All clear.</b> No active threats detected.</span>"}
+function sampleStats(){setStats({devices_online:dev.filter(d=>d[5]==="online").length,active_threats:thr.filter(t=>t[5]==="Active").length,avg_latency_ms:18,health_score:87})}
+function setStatus(){$(".live").classList.toggle("off",!live);$("#liveTxt").textContent=live?"Live data":"Sample data (backend offline)"}
+async function load(){
+ try{
+  const [D,T,O,Me,S,I,L,B,N]=await Promise.all([get("/api/devices"),get("/api/threats"),get("/api/overview"),get("/api/metrics?limit=240"),get("/api/scan/status"),get("/api/interfaces").catch(()=>[]),get("/api/links").catch(()=>[]),get("/api/bandwidth?limit=360").catch(()=>[]),get("/api/integrations").catch(()=>null)]);
+  if(!live){live=true;try{applySettings(await get("/api/settings"))}catch(e){}}
+  SC=S;INT=N;IFS=I;LKS=L.map(l=>({...l,name:esc(l.name),type:esc(l.type)}));BWs={rx:B.map(r=>r.rx_mbps),tx:B.map(r=>r.tx_mbps),ts:B.map(r=>r.ts)};apply(D,T,O,Me);
+ }catch(e){if(live){live=false;useSample()}}
+ setStatus();redraw();
+}
+/* ===== alerts and topology ===== */
+function drawAlerts(){const A=thr.filter(t=>t[5]==="Active").slice(0,4);$("#alerts").innerHTML=A.length?A.map(t=>`<div class="alert"><span class="dot" style="background:var(--${t[4]==="med"?"warn":"bad"})"></span><div><b>${t[1]}</b><small>${t[2]} → ${t[3]} · ${t[0]}</small></div></div>`).join(""):'<p class="sub">No active threats.</p>'}
+function drawTopo(){
+ if(!dev.length){$("#topo").innerHTML='<text x="280" y="165" text-anchor="middle" style="fill:var(--mute);font-size:14px">No devices yet. Press Scan network.</text>';return}
+ let r=dev.findIndex(d=>d[4]==="Router");if(r<0)r=0;
+ const cx=280,cy=160,others=dev.map((d,i)=>i).filter(i=>i!==r),P={};P[r]=[cx,cy];
+ others.forEach((i,k)=>{const a=-Math.PI/2+2*Math.PI*k/others.length;P[i]=[cx+215*Math.cos(a),cy+112*Math.sin(a)]});
+ let s="";
+ others.forEach(i=>{const bad=appr[i]===0;s+=`<line x1="${cx}" y1="${cy}" x2="${P[i][0].toFixed(0)}" y2="${P[i][1].toFixed(0)}" stroke="${bad?"var(--bad)":"var(--line)"}" stroke-width="${bad?2.5:2}"${bad?' stroke-dasharray="5 4"':""}/>`});
+ dev.forEach((d,i)=>{const [x,y]=P[i].map(Math.round),bad=appr[i]===0,c=d[5]==="offline"?"var(--mute)":`var(--${rcol[d[6]]})`,nm=d[0].length>14?d[0].slice(0,13)+"…":d[0];
+  s+=`<g class="node" tabindex="0" data-i="${i}" role="button" aria-label="${d[0]}">${bad?`<circle class="pulse" cx="${x}" cy="${y}" r="22" fill="var(--badsoft)"/>`:""}<circle cx="${x}" cy="${y}" r="${i===r?15:11}" fill="var(--panel)" stroke="${c}" stroke-width="3"/><text x="${x}" y="${y+(i===r?32:27)}">${nm}</text></g>`});
+ $("#topo").innerHTML=s;
+ const show=i=>{const d=dev[i];$("#nodeDetail").innerHTML=`<b>${d[0]}</b> ${tag(rcol[d[6]],rname[d[6]]+" risk")}<br><span class="mono">${d[1]} · ${d[2]}</span><br>${d[9]}`};
+ $$(".node").forEach(n=>{n.onclick=()=>show(+n.dataset.i);n.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show(+n.dataset.i)}}});
+}
+/* ===== devices ===== */
+let df="all";
+function drawDev(){
+ const q=$("#q").value.toLowerCase();
+ $("#devBody").innerHTML=dev.map((d,i)=>[d,i]).filter(([d,i])=>(df==="all"||(df==="online"&&d[5]==="online")||(df==="unknown"&&appr[i]===0)||(df==="high"&&d[6]==="high"))&&(d[0]+d[1]+d[2]).toLowerCase().includes(q)).map(([d,i])=>`<tr tabindex="0" data-i="${i}"><td><b>${d[0]}</b></td><td class="mono">${d[1]}</td><td class="mono">${d[2]}</td><td>${d[3]}</td><td>${icon(d[4])} ${d[4]}</td><td>${tag(d[5]==="online"?"ok":"off",d[5]==="online"?"Online":"Offline")}</td><td>${tag(rcol[d[6]],rname[d[6]])}</td><td>${jn[i]}</td><td>${d[7]}<small>${ls[i]}</small></td></tr>`).join("")||`<tr><td colspan="9">${dev.length?"No devices match. Clear the search or choose another filter.":live?"No devices yet. Press Scan network. The first scan trusts every device it finds.":"No devices yet."}</td></tr>`;
+ $$("#devBody tr[data-i]").forEach(r=>{const f=()=>{const i=+r.dataset.i,d=dev[i];$("#devDetail").innerHTML=`<b>${d[0]}</b> ${tag(rcol[d[6]],rname[d[6]]+" risk")}<div class="kv"><span>Device type</span><b>${icon(d[4])} ${d[4]}</b><span>Joined network</span><b>${jn[i]}</b><span>Last seen</span><b>${ls[i]}</b><span>Connected via</span><b>${via[i]}</b><span>Open ports</span><b>${d[8].length?d[8].join(", "):"none found"}</b></div>${d[9]}${live?`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${appr[i]===0?'<button class="btn" id="apBtn">Approve this device</button>':""}<button class="btn" id="rmBtn">Remove from list</button></div>`:""}${live&&d[3]!=="Unknown"?'<div id="cveBox" class="sub" style="margin-top:12px">Checking NVD…</div>':""}`;if(live&&d[3]!=="Unknown")loadCves(ids[i]);const b=$("#apBtn");if(b)b.onclick=()=>act(`/api/devices/${ids[i]}/approve`,"Device approved");const rb=$("#rmBtn");if(rb)rb.onclick=()=>{if(confirm("Remove this device from the list? It comes back if it is still on the network at the next scan."))send(`/api/devices/${ids[i]}`,"DELETE").then(()=>{$("#devDetail").textContent="Device removed.";toast("Device removed");load()}).catch(()=>toast("Could not reach the backend"))}};r.onclick=f;r.onkeydown=e=>{if(e.key==="Enter")f()}})}
+$("#q").oninput=drawDev;
+$$("[data-f]").forEach(c=>c.onclick=()=>{df=c.dataset.f;$$("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===c));drawDev()});
+/* ===== threats ===== */
+let sf="all";
+function drawTh(){
+ $("#thBody").innerHTML=thr.map((t,i)=>[t,i]).filter(([t])=>sf==="all"||t[4]===sf).map(([t,i])=>`<tr tabindex="0" data-t="${i}"><td>${t[0]}</td><td><b>${t[1]}</b></td><td class="mono">${t[2]}</td><td>${thx[i].origin==="External"?tag("high","External"):tag("med","Internal")}</td><td class="mono">${t[3]}</td><td>${tag(t[4],sc[t[4]])}</td><td>${tag(t[5]==="Active"?"bad":"ok",t[5])}</td></tr>`).join("")||`<tr><td colspan="7">No threats in this view.</td></tr>`;
+ $$("#thBody tr[data-t]").forEach(r=>{const f=()=>{const i=+r.dataset.t,t=thr[i],x=thx[i];$("#thDetail").innerHTML=`<b>${t[1]}</b> ${tag(t[4],sc[t[4]])}<br>${t[6]}<div class="kv"><span>Source IP</span><b class="mono">${t[2]}</b><span>Source MAC</span><b class="mono">${x.mac}</b><span>Source device</span><b>${x.host}</b><span>Where it came from</span><b>${x.origin}: ${x.where}</b><span>Target</span><b class="mono">${t[3]}</b><span>Protocol and ports</span><b>${x.proto}</b><span>First detected</span><b>${x.first}</b><span>Last detected</span><b>${x.last}</b><span>Volume</span><b>${x.vol}</b><span>Status</span><b>${t[5]}</b></div><b>Suggested response:</b> ${t[7]}${live&&x.origin==="External"?'<div id="ipIntel" class="sub" style="margin:10px 0 0">Looking up this IP…</div>':""}${live&&t[5]==="Active"?'<br><button class="btn" id="rsBtn">Mark as resolved</button>':""}`;const b=$("#rsBtn");if(b)b.onclick=()=>act(`/api/threats/${tid[i]}/resolve`,"Threat marked as resolved");if(live&&x.origin==="External")loadIntel(t[2])};r.onclick=f;r.onkeydown=e=>{if(e.key==="Enter")f()}})}
+$$("[data-s]").forEach(c=>c.onclick=()=>{sf=c.dataset.s;$$("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c));drawTh()});
+/* ===== charts ===== */
+const fv=v=>v==null||isNaN(v)?"-":v<1?v.toFixed(2):v<100?v.toFixed(1):v.toFixed(0);
+const ICON=[["router","📡"],["network","🔀"],["switch","🔀"],["printer","🖨️"],["camera","📷"],["phone","📱"],["iphone","📱"],["tv","📺"],["laptop","💻"],["pc","💻"],["computer","💻"],["server","🗄️"],["nas","🗄️"],["console","🎮"],["iot","🔌"],["raspberry","🔌"],["virtual","🧊"],["apple","🍎"],["samsung","📱"]];
+const icon=t=>{const l=String(t).toLowerCase(),m=ICON.find(([k])=>l.includes(k));return m?m[1]:"❔"};
+function chart(id,S,ts,o){
+ o=o||{};const el=$(id),h=+el.dataset.h||200,w=el.clientWidth||700,u=o.unit||"";
+ el.setAttribute("viewBox",`0 0 ${w} ${h}`);el.setAttribute("preserveAspectRatio","xMidYMid meet");
+ const n=S[0].data.length;
+ if(n<2){el.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle">${o.empty||(live?"Collecting data, ready in about a minute":"No data")}</text>`;return}
+ const all=S.flatMap(s=>s.data),m=Math.max(o.floor||0,Math.max(...all)*1.25)||1,L=66,R=16,B=h-26,T=14,X=i=>L+i/(n-1)*(w-L-R),Y=v=>B-v/m*(B-T);let g="";
+ [0,.25,.5,.75,1].forEach(f=>{const y=B-f*(B-T);g+=`<line x1="${L}" x2="${w-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${fv(f*m)}${u}</text>`});
+ if(ts&&ts.length>1)[0,Math.floor((n-1)/2),n-1].forEach((i,k)=>g+=`<text x="${X(i)}" y="${h-8}" text-anchor="${k===0?"start":k===1?"middle":"end"}">${hm(ts[i])}</text>`);
+ S.forEach((s,si)=>{const p=s.data.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" "),last=s.data[n-1];
+  if(si===0)g+=`<path d="${p} L${X(n-1)} ${B} L${L} ${B} Z" fill="${s.color}" opacity=".12"/>`;
+  g+=`<path d="${p}" fill="none" stroke="${s.color}" stroke-width="2"/><circle cx="${X(n-1)}" cy="${Y(last)}" r="4" fill="${s.color}"/><text x="${X(n-1)-8}" y="${Y(last)-9}" text-anchor="end" style="fill:${s.color};font-weight:700;font-size:12px">${fv(last)}${u}</text>`;
+  if(si===0){const mi=s.data.indexOf(Math.max(...s.data));if(mi>0&&mi<n-4)g+=`<text x="${X(mi)}" y="${Y(s.data[mi])-7}" text-anchor="middle">${fv(s.data[mi])}${u}</text>`}});
+ el.innerHTML=g}
+function nums(id,a,u){const el=$(id);if(!a||!a.length){el.innerHTML="";return}
+ const cur=a[a.length-1],avg=a.reduce((x,y)=>x+y,0)/a.length;
+ el.innerHTML=[["Current",cur],["Average",avg],["Min",Math.min(...a)],["Max",Math.max(...a)]].map(([l,v],i)=>`<div><b${i?"":' style="color:var(--brand)"'}>${fv(v)}${u}</b><span>${l}</span></div>`).join("")}
+function numsBw(b){const el=$("#nBw");if(!b.rx.length){el.innerHTML="";return}const l=a=>a[a.length-1];
+ el.innerHTML=`<div><b style="color:var(--brand)">${fv(l(b.rx))} Mb/s</b><span>Download</span></div><div><b style="color:var(--warn)">${fv(l(b.tx))} Mb/s</b><span>Upload</span></div><div><b>${fv(Math.max(...b.rx,...b.tx))} Mb/s</b><span>Peak</span></div>`}
+function draw(){
+ const m=live?M:SM,ts=live?M.ts:null,b=live?BWs:{rx:SM.bw,tx:SM.bw2,ts:null},em=live&&M.fail?"Ping replies are not arriving. Check that the firewall allows ping.":null;
+ chart("#cLat",[{data:m.lat,color:"var(--brand)"}],ts,{unit:" ms",floor:20,empty:em});nums("#nLat",m.lat," ms");
+ chart("#cLoss",[{data:m.loss,color:"var(--warn)"}],ts,{unit:"%",floor:5,empty:em});nums("#nLoss",m.loss,"%");
+ chart("#cJit",[{data:m.jit,color:"var(--brand)"}],ts,{unit:" ms",floor:5,empty:em});nums("#nJit",m.jit," ms");
+ chart("#cBw",[{data:b.rx,color:"var(--brand)"},{data:b.tx,color:"var(--warn)"}],b.ts,{unit:" Mb/s",floor:2});numsBw(b)}
+const SIF=[{name:"Ethernet",up:true,ip:"192.168.10.5",speed_mbps:1000,rx_mbps:48.2,tx_mbps:6.1,util_pct:4.8,errors:0,drops:0,primary:true},{name:"Wi-Fi",up:false,ip:"192.168.10.9",speed_mbps:300,rx_mbps:0,tx_mbps:0,util_pct:0,errors:0,drops:0}];
+const SLK=SAMPLE.dev.map((d,i)=>({name:d[0],type:d[4],ip:d[1],latency:i===8?null:+(2+i*3.7).toFixed(1),jitter:+(.4+i*.3).toFixed(1),loss:i===8?100:i===5?4:0,checked:null}));
+const bar=p=>p==null?"n/a":`<div style="background:var(--line);border-radius:4px;height:8px;width:110px;display:inline-block;vertical-align:middle"><div style="height:8px;border-radius:4px;width:${Math.min(100,p)}%;background:var(--${p>70?"warn":"brand"})"></div></div> ${p}%`;
+function drawIf(){const R=live?IFS:SIF;
+ $("#ifBody").innerHTML=R.length?R.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.primary?' <span class="tag t-ok">in use</span>':""}</td><td>${tag(r.up?"ok":"bad",r.up?"Up":"Down")}</td><td class="mono">${esc(r.ip)}</td><td>${r.speed_mbps?r.speed_mbps+" Mb/s":"n/a"}</td><td>${fv(r.rx_mbps)} Mb/s</td><td>${fv(r.tx_mbps)} Mb/s</td><td>${bar(r.util_pct)}</td><td>${r.errors} / ${r.drops}</td></tr>`).join(""):'<tr><td colspan="8">No active interfaces found.</td></tr>'}
+function drawLinks(){const R=live?LKS:SLK;
+ const q=r=>r.latency==null||r.loss>=100?["off","No reply"]:r.loss>10||r.latency>150?["bad","Poor"]:r.loss>2||r.latency>50?["warn","Fair"]:["ok","Good"];
+ $("#lkBody").innerHTML=R.length?R.map(r=>{const k=q(r);return `<tr><td><b>${r.name}</b></td><td>${icon(r.type)} ${r.type}</td><td class="mono">${r.ip}</td><td>${r.latency==null?"-":fv(r.latency)+" ms"}</td><td>${r.loss==null?"-":fv(r.loss)+" %"}</td><td>${r.jitter==null?"-":fv(r.jitter)+" ms"}</td><td>${tag(k[0],k[1])}</td><td>${r.checked?ago(r.checked):"-"}</td></tr>`}).join(""):'<tr><td colspan="8">No link data yet. Devices are checked about every 20 seconds after a scan.</td></tr>'}
+function drawScanInfo(){if(live&&SC&&SC.subnet)$("#subnetTxt").textContent="Network "+SC.subnet;const si=$("#scanInfo");if(!live||!SC){si.hidden=true;return}
+ if(SC.error){si.hidden=false;si.innerHTML="<b>Last scan failed:</b> "+esc(SC.error)+"<br>On Windows: run start.bat as administrator. On Linux: start the server with sudo."}
+ else if(SC.running){si.hidden=false;si.textContent="Scanning "+SC.subnet+"…"}
+ else if(SC.found!=null){si.hidden=false;si.textContent="Last scan: "+SC.found+" devices found on "+SC.subnet}else si.hidden=true}
+function drawDemo(){if(live&&SC&&SC.demo){const b=$("#banner");b.className="banner demo";b.innerHTML="<span><b>Demo data is showing.</b> Press Scan network to replace it with your real network.</span>"}}
+function redraw(){[drawInt,drawAlerts,drawTopo,drawDev,drawTh,draw,drawIf,drawLinks,drawScanInfo,drawDemo].forEach(f=>{try{f()}catch(e){console.error(f.name,e)}})}
+/* ===== settings, scan, export ===== */
+const KEYS={"Alert on unknown devices":"alert_unknown_devices","Telegram alerts":"telegram_alerts","Email alerts":"email_alerts","Auto-quarantine":"auto_quarantine"};
+function applySettings(s){
+ if(s.latency_threshold_ms){$("#rLat").value=s.latency_threshold_ms;$("#rLatV").textContent=s.latency_threshold_ms+" ms"}
+ if(s.loss_threshold_pct){$("#rLoss").value=s.loss_threshold_pct;$("#rLossV").textContent=s.loss_threshold_pct+" %"}
+ $$(".sw").forEach(b=>{const k=KEYS[b.getAttribute("aria-label")];if(k&&s[k]!==undefined)b.setAttribute("aria-checked",s[k]==="true")})}
+function save(o){live?send("/api/settings","PUT",o).then(()=>toast("Settings saved")).catch(()=>toast("Could not save settings")):toast("Backend offline: setting not saved")}
+$$(".sw").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);save({[KEYS[b.getAttribute("aria-label")]]:on})});
+$("#rLat").onchange=e=>save({latency_threshold_ms:e.target.value});
+$("#rLoss").onchange=e=>save({loss_threshold_pct:e.target.value});
+$("#scanBtn").onclick=()=>{if(!live)return toast("Backend offline. Start it with: uvicorn main:app");const b=$("#scanBtn");b.textContent="Scanning…";send("/api/scan","POST").then(r=>{toast("Scanning "+r.subnet+"…");setTimeout(()=>{b.textContent="Scan network";load()},10000)}).catch(()=>{b.textContent="Scan network";toast("Scan failed")})};
+function exportCsv(){const h=["Name","IP","MAC","Vendor","Type","Status","Risk","Joined","Last seen","Connected via"],rows=dev.map((d,i)=>[d[0],d[1],d[2],d[3],d[4],d[5],rname[d[6]],jn[i],ls[i],via[i]]);const csv=[h,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="thewatcher-devices.csv";a.click();toast("Inventory exported as CSV")}
+$$("[data-toast]").forEach(b=>b.onclick=b.dataset.toast.includes("CSV")?exportCsv:()=>toast("PDF reports are planned for a later phase"));
+/* ===== integrations and lookups ===== */
+const intMsg={};
+function drawInt(){const el=$("#intList");
+ if(!live||!INT){el.innerHTML='<p class="sub">Start the backend to see the integrations.</p>';drawInt.sig="";return}
+ const sig=JSON.stringify(INT);if(sig===drawInt.sig)return;drawInt.sig=sig;
+ el.innerHTML=INT.services.map(s=>{let extra="";
+  if(s.id==="telegram"&&s.found)extra=INT.telegram_chat?" Chat found"+(INT.telegram_chat_name?": "+esc(INT.telegram_chat_name):"")+".":" Chat not found yet: open your bot in Telegram, press Start, send any message, then press the button.";
+  return `<div class="row"><div><b>${esc(s.name)}</b> ${tag(s.found?"ok":"off",s.found?"Key found":"Key missing")}<small>${esc(s.purpose)}.${extra}${s.found&&s.var?` Read from <span class="mono">${esc(s.var)}</span>.`:""}</small><small id="int-${s.id}">${esc(intMsg[s.id]||"")}</small></div><button class="btn" data-int="${s.id}"${s.found?"":" disabled"}>${s.id==="telegram"?"Find chat and test":"Test"}</button></div>`}).join("");
+ $("#intHint").textContent=INT.hint||"";
+ $$("[data-int]").forEach(b=>b.onclick=async()=>{const id=b.dataset.int,out=$("#int-"+id);out.textContent="Testing…";
+  try{const r=await send(`/api/integrations/${id}/test`,"POST");intMsg[id]=(r.ok?"✓ ":"✗ ")+r.message;out.textContent=intMsg[id];toast(r.message);if(id==="telegram")setTimeout(load,300)}catch(e){out.textContent="✗ Could not reach the backend"}})}
+async function loadIntel(ip){const el=$("#ipIntel");if(!el)return;
+ try{const r=await get("/api/intel/ip/"+encodeURIComponent(ip));
+  if(!r.public){el.textContent="This is not a public internet address, so no outside lookup was made.";return}
+  const L=[];
+  if(r.geo){const g=r.geo;L.push(`<b>Location (IPinfo):</b> ${esc([g.city,g.region,g.country].filter(Boolean).join(", ")||"unknown")}${g.as_name?` · network: ${esc(g.as_name)} ${esc(g.asn||"")}`:""}`)}
+  if(r.abuse){const a=r.abuse;L.push(`<b>Reputation (AbuseIPDB):</b> ${a.score}% abuse score · ${a.reports} reports${a.last_reported?` · last ${esc(a.last_reported)}`:""}${a.usage?` · ${esc(a.usage)}`:""}`)}
+  (r.errors||[]).forEach(e=>L.push(`<span style="color:var(--warn)">${esc(e)}</span>`));
+  el.innerHTML=L.length?L.join("<br>")+"<br><small>Location is approximate. Attackers often use VPNs or rented servers.</small>":"No lookup keys found in .env (IPinfo, AbuseIPDB)."}catch(e){el.textContent="Lookup unavailable."}}
+async function loadCves(id){const el=$("#cveBox");if(!el)return;
+ try{const r=await get("/api/intel/device/"+id);
+  if(!r.configured){el.innerHTML="";return}
+  if(r.error){el.innerHTML=`<span style="color:var(--warn)">${esc(r.error)}</span>`;return}
+  if(r.skipped||!r.keyword){el.textContent="No vulnerability lookup for this maker.";return}
+  if(!r.cves.length){el.innerHTML=`<b>NVD:</b> no critical or high CVEs found mentioning "${esc(r.keyword)}".`;return}
+  el.innerHTML=`<b>NVD: newest ${esc(String(r.level).toLowerCase())} CVEs mentioning "${esc(r.keyword)}"</b> (${r.total} in total)<br>`+r.cves.map(c=>`<a href="https://nvd.nist.gov/vuln/detail/${esc(c.id)}" target="_blank" rel="noopener" style="color:var(--brand)">${esc(c.id)}</a> · ${c.score==null?"?":c.score} ${esc(c.severity||"")} · ${esc(c.published)}<br><small>${esc(c.summary)}</small>`).join("<br>")+"<br><small>These are vulnerabilities reported for the maker's products. They do not mean this device is affected.</small>"}catch(e){el.textContent="NVD lookup unavailable."}}
+/* ===== start ===== */
+$("#apAll").onclick=()=>live?act("/api/devices/approve_all","All devices approved"):toast("Backend offline");$("#clrAll").onclick=()=>{if(!live)return toast("Backend offline");if(confirm("Delete all devices and threats? The next scan will trust everything it finds."))act("/api/reset","Cleared. Press Scan network.")};
+addEventListener("resize",()=>draw());$$("#nav button").forEach(b=>b.addEventListener("click",()=>setTimeout(draw,0)));
+sampleStats();redraw();load();
+setInterval(load,5000);
+setInterval(()=>{if(live)return;SM.lat.push(Math.max(8,16+Math.random()*14));SM.lat.shift();SM.bw.push(Math.max(10,30+Math.random()*50));SM.bw.shift();$("#sLat").textContent=Math.round(SM.lat.slice(-5).reduce((a,b)=>a+b)/5)+" ms";draw()},2500);
+</script>
+</body>
+</html>
