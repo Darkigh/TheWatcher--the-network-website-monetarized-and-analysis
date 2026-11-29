@@ -1,0 +1,4 @@
+.env
+thewatcher.db
+venv/
+__pycache__/
