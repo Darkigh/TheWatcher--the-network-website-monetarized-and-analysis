@@ -1,4 +1,4 @@
-# TheWatcher
+# TheWatcher Monetizer 
 
 **A web-based network monitoring and threat-detection system.**
 It answers three questions about a network: **who is connected, how healthy is the network, and is anyone attacking it.**
